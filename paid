@@ -1,0 +1,112 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- =========================
+-- WINDOW
+-- =========================
+local Window = Rayfield:CreateWindow({
+    Name = "Vision Hub",
+    LoadingTitle = "Vision Script",
+    LoadingSubtitle = "by Vision",
+    ConfigurationSaving = { Enabled = true },
+    Discord = {
+        Enabled = true,
+        Invite = "GYH92be25Z",
+        RememberJoins = true
+    },
+    KeySystem = false,
+    KeySettings = {
+        Title = "Vision Script Hub | Key",
+        Subtitle = "Link In Discord",
+        Note = "Key: https://discord.gg/Qff9uteV5H",
+        FileName = "VisionKey",
+        SaveKey = false,
+        GrabKeyFromSite = true,
+        Key = {"https://pastebin.com/raw/QZYyHa0H"}
+    }
+})
+
+if not Window then
+    warn("Failed to create window. Please check the Rayfield library or script parameters.")
+    return
+end
+
+-- =============================
+-- CATCHING TAB
+-- =============================
+local CatchingTab = Window:CreateTab("Catching", nil)
+local CatchSection = CatchingTab:CreateSection("Catching")
+
+-- TOGGLE + SLIDER VARIABLES
+local ENABLED = false
+local PULL_DISTANCE = 20
+
+-- UI ELEMENTS
+CatchingTab:CreateToggle({
+    Name = "Ball Magnet",
+    CurrentValue = false,
+    Flag = "PullToggle",
+    Callback = function(v)
+        ENABLED = v
+    end,
+})
+
+CatchingTab:CreateSlider({
+    Name = "Magnet Distance",
+    Range = {0, 100},
+    Increment = 1,
+    Suffix = " studs",
+    CurrentValue = 20,
+    Flag = "PullDistance",
+    Callback = function(v)
+        PULL_DISTANCE = v
+    end,
+})
+
+---------------------------------------------------------------------
+-- ORIGINAL SCRIPT (with ENABLED + PULL_DISTANCE bound to UI)
+---------------------------------------------------------------------
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local SNAP_OFFSET = Vector3.new(0, 2, 0)
+
+local function getClosestFootball()
+    local char = player.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+
+    local hrp = char.HumanoidRootPart
+    local closest, dist = nil, math.huge
+
+    for _, obj in pairs(Workspace:GetChildren()) do
+        if obj:IsA("BasePart")
+            and obj.Name:lower():find("football")
+            and not obj.Anchored then
+
+            local d = (hrp.Position - obj.Position).Magnitude
+            if d < dist and d <= PULL_DISTANCE then
+                closest = obj
+                dist = d
+            end
+        end
+    end
+
+    return closest
+end
+
+RunService.Heartbeat:Connect(function()
+    if not ENABLED then return end
+
+    local char = player.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+
+    local ball = getClosestFootball()
+    if not ball then return end
+
+    local hrp = char.HumanoidRootPart
+
+    -- TELEPORT BALL TO PLAYER
+    ball.CFrame = hrp.CFrame + SNAP_OFFSET
+end)
